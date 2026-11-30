@@ -18,76 +18,36 @@ fun MixDownloadScreen(viewModel: DownloadViewModel) {
     val isAllSelected by viewModel.isAllSelected.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
-    
     var urlInput by remember { mutableStateOf("") }
 
-    Scaffold { paddingValues ->
-        Column(
-            modifier = Modifier.fillMaxSize().padding(paddingValues).padding(32.dp)
-        ) {
+    Scaffold { p ->
+        Column(Modifier.fillMaxSize().padding(p).padding(32.dp)) {
             Text("Gillco Systems Downloader", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(bottom = 16.dp))
-
-            OutlinedTextField(
-                value = urlInput,
-                onValueChange = { urlInput = it },
-                label = { Text("Paste Media URL here") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Button(
-                onClick = { viewModel.fetchMedia(urlInput) },
-                enabled = urlInput.isNotBlank() && !isLoading,
-                modifier = Modifier.fillMaxWidth().height(56.dp)
-            ) {
-                if (isLoading) {
-                    CircularProgressIndicator(color = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(24.dp))
-                } else {
-                    Text("Fetch Media Info")
-                }
+            OutlinedTextField(urlInput, { urlInput = it }, label = { Text("Paste Media URL") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+            Spacer(Modifier.height(16.dp))
+            Button({ viewModel.fetchMedia(urlInput) }, enabled = urlInput.isNotBlank() && !isLoading, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                if (isLoading) CircularProgressIndicator(Modifier.size(24.dp)) else Text("Fetch Media Info")
             }
-
-            if (errorMessage != null) {
-                Text(errorMessage!!, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp))
-            }
-
+            if (errorMessage != null) Text(errorMessage!!, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp))
             if (tracks.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(24.dp))
-                
-                Card(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(16.dp)) {
-                        Checkbox(checked = isAllSelected, onCheckedChange = { viewModel.toggleMasterSelection(it) })
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Text("Select Whole Mix", style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(24.dp))
+                Card(Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+                    Row(VerticalAlignment.CenterVertically, Modifier.padding(16.dp)) {
+                        Checkbox(isAllSelected, { viewModel.toggleMasterSelection(it) })
+                        Spacer(Modifier.width(16.dp)); Text("Select Whole Mix", style = MaterialTheme.typography.titleMedium)
                     }
                 }
-
-                LazyVerticalGrid(
-                    columns = GridCells.Adaptive(minSize = 400.dp), 
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(20.dp),
-                    modifier = Modifier.weight(1f)
-                ) {
+                LazyVerticalGrid(GridCells.Adaptive(minSize = 400.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalArrangement = Arrangement.spacedBy(20.dp), modifier = Modifier.weight(1f)) {
                     items(tracks) { track ->
-                        Card(modifier = Modifier.fillMaxWidth()) {
-                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(16.dp)) {
-                                Checkbox(checked = track.isSelected, onCheckedChange = { viewModel.toggleTrackSelection(track.id) })
-                                Spacer(modifier = Modifier.width(16.dp))
-                                Text(track.title, style = MaterialTheme.typography.bodyLarge)
+                        Card(Modifier.fillMaxWidth()) {
+                            Row(VerticalAlignment.CenterVertically, Modifier.padding(16.dp)) {
+                                Checkbox(track.isSelected, { viewModel.toggleTrackSelection(track.id) })
+                                Spacer(Modifier.width(16.dp)); Text(track.title, style = MaterialTheme.typography.bodyLarge)
                             }
                         }
                     }
                 }
-
-                Button(
-                    onClick = { 
-                        val selected = viewModel.getSelectedUrls()
-                        println("Ready to download ${selected.size} items")
-                    },
-                    modifier = Modifier.fillMaxWidth().height(64.dp).padding(top = 24.dp)
-                ) {
+                Button({ println("Ready: ${viewModel.getSelectedUrls().size}") }, Modifier.fillMaxWidth().height(64.dp).padding(top = 24.dp)) {
                     Text("Download Selected (${tracks.count { it.isSelected }})", style = MaterialTheme.typography.titleMedium)
                 }
             }
